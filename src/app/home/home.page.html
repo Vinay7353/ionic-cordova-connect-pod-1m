@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      IOTile Device Scanner
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">IOTile Device Scanner</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div id="container" style="padding: 20px;">
+    <ion-button
+      expand="block"
+      (click)="scanNearbyDevices()"
+      [disabled]="isScanning"
+      style="margin-bottom: 20px;">
+      <ion-spinner *ngIf="isScanning" name="crescent"></ion-spinner>
+      <span *ngIf="!isScanning">Scan Nearby Devices</span>
+      <span *ngIf="isScanning">Scanning...</span>
+    </ion-button>
+
+    <ion-card *ngIf="scanResults.length > 0">
+      <ion-card-header>
+        <ion-card-title>Found IOTile Devices: {{ scanResults.length }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let device of scanResults; let i = index">
+            <ion-label>
+              <h2>Device {{ i + 1 }}</h2>
+              <p><strong>Device ID:</strong> {{ device.deviceID || 'Unknown' }}</p>
+              <p><strong>Slug:</strong> {{ device.slug || 'N/A' }}</p>
+              <p><strong>RSSI:</strong> {{ device.rssi || 'N/A' }}</p>
+              <p><strong>Battery Voltage:</strong> {{ device.batteryVoltage || 'N/A' }}</p>
+              <details style="margin-top: 10px;">
+                <summary style="cursor: pointer; color: #3880ff;">View Full Details</summary>
+                <pre style="font-size: 10px; overflow-x: auto; margin-top: 5px;">{{ formatDevice(device) }}</pre>
+              </details>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="scanResults.length === 0 && !isScanning">
+      <ion-card-header>
+        <ion-card-title>No IOTile Devices Found</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>No IOTile devices were detected in the scan.</p>
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+          IOTile devices must have:<br>
+          • Manufacturer ID 960 (Arch)<br>
+          • OR IOTile service UUIDs (27c74960-3d7d-11e6-9d9d-0002a5d5c51b/c)
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Logs
+          <ion-button fill="clear" size="small" (click)="clearLogs()" style="float: right;">
+            Clear
+          </ion-button>
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div style="max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px;">
+          <p *ngFor="let log of logs" style="margin: 5px 0; padding: 5px; background: #f5f5f5; border-radius: 3px;">
+            {{ log }}
+          </p>
+          <p *ngIf="logs.length === 0" style="color: #999; font-style: italic;">
+            No logs yet. Click "Scan Nearby Devices" to start.
+          </p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
